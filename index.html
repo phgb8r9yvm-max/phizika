@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="kk" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Phys-8: Жеке білім траекториясы</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for rendering physics formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        physics: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                            950: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans selection:bg-physics-500 selection:text-white">
+
+    <!-- Төбелік навигация -->
+    <header class="glass sticky top-0 z-50 border-b border-slate-800 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-br from-physics-500 to-emerald-500 rounded-xl shadow-lg shadow-physics-500/20">
+                    <i class="fa-solid fa-atom text-white text-xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">AI-Phys <span class="gradient-text">Trajectory</span></h1>
+                    <p class="text-xs text-slate-400">8-сынып физикасы • Жаратылыстану-ғылыми сауаттылық</p>
+                </div>
+            </div>
+            
+            <nav class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('welcome')" id="btn-welcome" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-physics-600 text-white shadow-md">
+                    <i class="fa-solid fa-house mr-1.5"></i>Басты бет
+                </button>
+                <button onclick="switchTab('diagnostic')" id="btn-diagnostic" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-clipboard-question mr-1.5"></i>Диагностика
+                </button>
+                <button onclick="switchTab('trajectory')" id="btn-trajectory" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-route mr-1.5"></i>Жеке бағыт
+                </button>
+                <button onclick="switchTab('simulator')" id="btn-simulator" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-flask-vial mr-1.5"></i>Симулятор
+                </button>
+                <button onclick="switchTab('chat')" id="btn-chat" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-robot mr-1.5"></i>AI Тьютор
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Басты мазмұн аймағы -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 overflow-y-auto">
+        
+        <!-- Хабарлама терезесі (Custom Notification Alerts) -->
+        <div id="toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+        <!-- 1. КІРІСПЕ / БАСТЫ БЕТ -->
+        <section id="tab-welcome" class="tab-content space-y-8 animate-fade-in">
+            <div class="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 p-8 md:p-12 shadow-2xl">
+                <!-- Фондық безендіру элементтері -->
+                <div class="absolute top-0 right-0 -mt-24 -mr-24 w-96 h-96 bg-physics-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -mb-24 -ml-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+                <div class="relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-6">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-physics-500/10 text-physics-400 border border-physics-500/20">
+                            <i class="fa-solid fa-circle-nodes mr-1.5 animate-pulse"></i> Жаңа Буын Әдістемесі
+                        </span>
+                        <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight">
+                            Жеке білім траекториясын <br>
+                            <span class="gradient-text">AI көмегімен</span> басқар!
+                        </h2>
+                        <p class="text-slate-300 text-lg leading-relaxed">
+                            8-сынып физикасындағы маңызды тарауларды Жаратылыстану-ғылыми сауаттылық бағыты бойынша зерттеңіз. Жасанды интеллект сіздің білім деңгейіңізді бағалап, дәл сізге арналған даму жоспарын жасайды.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="switchTab('diagnostic')" class="px-6 py-3 bg-gradient-to-r from-physics-600 to-blue-500 hover:from-physics-700 hover:to-blue-600 rounded-xl font-bold shadow-lg shadow-physics-500/20 hover:scale-[1.02] transition-all">
+                                Бастапқы диагностикадан өту <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                            <button onclick="openInfoModal()" class="px-6 py-3 bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-xl font-medium transition-all text-slate-300">
+                                Әдістеме туралы <i class="fa-solid fa-circle-info ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <div class="relative w-full max-w-sm aspect-square glass rounded-2xl p-6 border border-slate-700/50 flex flex-col justify-between shadow-2xl">
+                            <div class="flex justify-between items-start">
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                    <i class="fa-solid fa-brain text-2xl text-emerald-400"></i>
+                                </div>
+                                <span class="bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/25">Онлайн</span>
+                            </div>
+                            <div class="space-y-3 my-6">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></div>
+                                    <span class="text-sm text-slate-300">Адаптивті оқыту алгоритмі</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div>
+                                    <span class="text-sm text-slate-300">Реалды уақыттағы кері байланыс</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2.5 h-2.5 bg-amber-500 rounded-full"></div>
+                                    <span class="text-sm text-slate-300">Жекеленген оқу жоспарлары</span>
+                                </div>
+                            </div>
+                            <div class="border-t border-slate-800 pt-4 flex items-center justify-between text-xs text-slate-400">
+                                <span>Платформа деңгейі:</span>
+                                <span class="font-bold text-slate-200">8-СЫНЫП ФИЗИКА</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Әдістемелік мүмкіндіктер -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Карта 1 -->
+                <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-physics-500/35 transition-all group">
+                    <div class="p-3 bg-physics-500/10 text-physics-400 rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-clipboard-list text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-slate-100">Адаптивті Диагностика</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Физиканың базалық, орташа және күрделі деңгейлеріндегі біліміңізді тексеріп, олқылықтарды анықтайтын бейімделген сұрақтар жинағы.
+                    </p>
+                </div>
+                <!-- Карта 2 -->
+                <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-emerald-500/35 transition-all group">
+                    <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-compass text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-slate-100">Білім Картасы</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Диагностика қорытындысы бойынша AI ұсынған, сізге оқуға ең қажетті тақырыптардың құрылымдалған көрнекі желісі мен жол картасы.
+                    </p>
+                </div>
+                <!-- Карта 3 -->
+                <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-violet-500/35 transition-all group">
+                    <div class="p-3 bg-violet-500/10 text-violet-400 rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-microchip text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-slate-100">AI Тьютор қолдауы</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Күрделі есептерді шешу барысында сұрақ қойып, кез келген уақытта түсініктемелер мен көмекші сілтемелер ала алатын жеке көмекші.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ДИАГНОСТИКА (QUIZ) -->
+        <section id="tab-diagnostic" class="tab-content hidden space-y-6">
+            <div class="glass p-6 rounded-2xl border border-slate-800">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">Оқушының білімін диагностикалау</h2>
+                        <p class="text-sm text-slate-400">Сұрақтарға жауап беріңіз. AI сіз үшін қолайлы оқу траекториясын анықтайды.</p>
+                    </div>
+                    <div id="quiz-progress-text" class="text-sm bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300 border border-slate-700 font-mono">
+                        Сұрақ: 1 / 5
+                    </div>
+                </div>
+
+                <!-- Прогресс-бар -->
+                <div class="w-full bg-slate-900 h-2 rounded-full mb-8 overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-physics-500 to-emerald-500 h-full w-1/5 transition-all duration-300"></div>
+                </div>
+
+                <!-- Сұрақтар блогы -->
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Сұрақ динамикалық түрде осы жерге жүктеледі -->
+                </div>
+
+                <!-- Басқару батырмалары -->
+                <div class="flex justify-between items-center mt-8 pt-4 border-t border-slate-800">
+                    <span id="quiz-feedback-hint" class="text-sm text-slate-400">Жауапты таңдап, "Келесі" батырмасын басыңыз.</span>
+                    <button id="btn-next-quiz" onclick="submitAnswer()" class="px-6 py-2.5 bg-physics-600 hover:bg-physics-700 text-white rounded-xl font-semibold transition-all">
+                        Келесі <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ЖЕКЕ БАҒЫТ (TRAJECTORY MAP) -->
+        <section id="tab-trajectory" class="tab-content hidden space-y-6">
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Сол жақ: Диагностика қорытындысы -->
+                <div class="glass p-6 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-square-poll-vertical text-physics-400"></i> Диагностика Қорытындысы
+                        </h3>
+                        <div id="trajectory-no-data" class="space-y-4 py-8 text-center">
+                            <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                                <i class="fa-solid fa-clipboard-question text-3xl text-slate-600 mb-2"></i>
+                                <p class="text-sm text-slate-400">Диагностика әлі өтпеген. Бағалау нәтижелерін көру үшін алдымен тестілеуден өтіңіз.</p>
+                            </div>
+                            <button onclick="switchTab('diagnostic')" class="w-full py-2.5 bg-physics-600 hover:bg-physics-700 rounded-xl text-sm font-semibold transition-all">
+                                Тестілеуді бастау
+                            </button>
+                        </div>
+                        <div id="trajectory-results" class="space-y-4 hidden">
+                            <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                                <span class="text-sm text-slate-400">Дұрыс жауаптар:</span>
+                                <span id="trajectory-score" class="text-base font-mono font-bold text-emerald-400">0/5</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                                <span class="text-sm text-slate-400">Деңгей:</span>
+                                <span id="trajectory-level-badge" class="px-2.5 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-xs font-bold">Есептелмеген</span>
+                            </div>
+                            <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-800 space-y-2">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">AI Тұжырымдамасы</h4>
+                                <p id="trajectory-desc" class="text-sm text-slate-300 leading-relaxed">
+                                    Сұрақтарға жауап беру деңгейіңізге сәйкес бағдарлама бағыт жасайды.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-6 border-t border-slate-800/80">
+                        <button onclick="resetDiagnostic()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 rounded-xl text-sm font-medium transition-all">
+                            Қайта тапсыру
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Оң жақ: Карта және тапсырмалар -->
+                <div class="md:col-span-2 glass p-6 rounded-2xl border border-slate-800 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-emerald-400"></i> Ұсынылған оқу бағыты
+                        </h3>
+                        <p class="text-sm text-slate-400">Жеке танымдық деңгейді дамытуға арналған білім бекеттері.</p>
+                    </div>
+
+                    <!-- Траектория картасының визуалы -->
+                    <div id="trajectory-map" class="relative pl-6 space-y-8 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-800">
+                        <!-- Станциялар динамикалық түрде құрылады -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. СИМУЛЯТОР (THERMAL PHYSICS SANDBOX) -->
+        <section id="tab-simulator" class="tab-content hidden space-y-6">
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Симуляторды басқару панелі -->
+                <div class="glass p-6 rounded-2xl border border-slate-800 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-physics-400"></i> Жылулық тепе-теңдік
+                        </h3>
+                        <p class="text-sm text-slate-400">Калориметрлік симулятор: әр түрлі температурадағы суды араластыру.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Су 1 -->
+                        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-800 space-y-3">
+                            <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">№1 Сұйықтық (Жылы / Салқын су)</span>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Масса ($m_1$):</span>
+                                    <span class="font-bold text-slate-200" id="m1-val">100 г</span>
+                                </div>
+                                <input id="slider-m1" type="range" min="50" max="500" step="10" value="100" oninput="updateSimParameters()" class="w-full accent-physics-500 bg-slate-800 rounded-lg appearance-none h-1.5">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Бастапқы темп. ($t_1$):</span>
+                                    <span class="font-bold text-slate-200" id="t1-val">20 °C</span>
+                                </div>
+                                <input id="slider-t1" type="range" min="0" max="100" step="1" value="20" oninput="updateSimParameters()" class="w-full accent-physics-500 bg-slate-800 rounded-lg appearance-none h-1.5">
+                            </div>
+                        </div>
+
+                        <!-- Су 2 -->
+                        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-800 space-y-3">
+                            <span class="text-xs font-bold text-red-400 uppercase tracking-wider">№2 Сұйықтық (Ыстық су)</span>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Масса ($m_2$):</span>
+                                    <span class="font-bold text-slate-200" id="m2-val">100 г</span>
+                                </div>
+                                <input id="slider-m2" type="range" min="50" max="500" step="10" value="100" oninput="updateSimParameters()" class="w-full accent-red-500 bg-slate-800 rounded-lg appearance-none h-1.5">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Бастапқы темп. ($t_2$):</span>
+                                    <span class="font-bold text-slate-200" id="t2-val">80 °C</span>
+                                </div>
+                                <input id="slider-t2" type="range" min="0" max="100" step="1" value="80" oninput="updateSimParameters()" class="w-full accent-red-500 bg-slate-800 rounded-lg appearance-none h-1.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="runSimulation()" class="w-full py-3 bg-gradient-to-r from-physics-600 to-emerald-600 hover:from-physics-700 hover:to-emerald-700 rounded-xl font-bold transition-all shadow-lg shadow-physics-500/10 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> Араластыру процесін бастау
+                    </button>
+                </div>
+
+                <!-- Симулятордың визуалды терезесі -->
+                <div class="md:col-span-2 flex flex-col gap-6">
+                    <div class="glass p-6 rounded-2xl border border-slate-800 flex-1 flex flex-col justify-between min-h-[350px]">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-sm font-bold text-slate-300">Калориметрдегі физикалық процесс</h4>
+                            <span class="text-xs px-2.5 py-1 bg-slate-900 border border-slate-800 rounded-lg text-slate-400">Масштаб: 1:1</span>
+                        </div>
+
+                        <!-- Визуал анимация -->
+                        <div class="flex justify-around items-end h-48 relative border-b border-dashed border-slate-800 pb-2">
+                            <!-- Стақан 1 -->
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="text-xs text-slate-400" id="glass-t1-lbl">20 °C</span>
+                                <div class="w-20 border-2 border-t-0 border-slate-600 rounded-b-xl relative bg-slate-900/30 overflow-hidden" style="height: 120px;">
+                                    <div id="fluid-1" class="absolute bottom-0 w-full bg-blue-500/40 border-t-2 border-blue-400 transition-all duration-700" style="height: 40px;"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-400">Сұйықтық 1</span>
+                            </div>
+
+                            <!-- Араласу бағыттары (Arrow) -->
+                            <div class="absolute inset-x-0 bottom-16 flex justify-center items-center pointer-events-none opacity-40">
+                                <i id="sim-arrow-left" class="fa-solid fa-arrow-right text-xl text-blue-400 animate-pulse mr-8 transition-transform"></i>
+                                <i id="sim-arrow-right" class="fa-solid fa-arrow-left text-xl text-red-400 animate-pulse ml-8 transition-transform"></i>
+                            </div>
+
+                            <!-- Орталық калориметр -->
+                            <div class="flex flex-col items-center gap-2 relative z-10">
+                                <span class="text-xs text-emerald-400 font-mono font-bold" id="calorimeter-t-lbl">0 °C</span>
+                                <div class="w-28 border-4 border-t-0 border-slate-500 rounded-b-2xl relative bg-slate-800/20 overflow-hidden" style="height: 130px;">
+                                    <div id="calorimeter-fluid" class="absolute bottom-0 w-full bg-gradient-to-t from-blue-500/50 via-emerald-500/40 to-red-500/50 border-t-2 border-emerald-400 transition-all duration-1000" style="height: 0px;"></div>
+                                </div>
+                                <span class="text-xs font-bold text-slate-200">Калориметр</span>
+                            </div>
+
+                            <!-- Стақан 2 -->
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="text-xs text-slate-400" id="glass-t2-lbl">80 °C</span>
+                                <div class="w-20 border-2 border-t-0 border-slate-600 rounded-b-xl relative bg-slate-900/30 overflow-hidden" style="height: 120px;">
+                                    <div id="fluid-2" class="absolute bottom-0 w-full bg-red-500/40 border-t-2 border-red-400 transition-all duration-700" style="height: 40px;"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-400">Сұйықтық 2</span>
+                            </div>
+                        </div>
+
+                        <!-- Есептеу нәтижесі (Формула негізінде) -->
+                        <div class="mt-6 p-4 bg-slate-900/60 border border-slate-800/80 rounded-xl space-y-2">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Теориялық негіздеме (Жылу тепе-теңдігінің теңдеуі):</span>
+                            <div class="text-sm font-mono text-slate-300">
+                                $$Q_{берілген} = Q_{алынған}$$
+                                $$c \cdot m_1 (t_1 - \theta) = c \cdot m_2 (\theta - t_2)$$
+                                $$\theta = \frac{m_1 \cdot t_1 + m_2 \cdot t_2}{m_1 + m_2}$$
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                                <span class="text-sm text-slate-300">Түпкілікті қоспа температурасы ($\theta$):</span>
+                                <span id="sim-final-temp" class="text-base font-bold font-mono text-emerald-400">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Симулятордың AI талдау панелі -->
+                    <div class="glass p-5 rounded-2xl border border-slate-800 flex items-start gap-4">
+                        <div class="p-3 bg-physics-500/10 text-physics-400 rounded-xl">
+                            <i class="fa-solid fa-robot text-xl"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-sm text-slate-200">AI Симулятор Аналитигі</h5>
+                            <p id="sim-ai-commentary" class="text-xs text-slate-400 leading-relaxed mt-1">
+                                Жоғарыдағы параметрлерді өзгертіп "Араластыру процесін бастау" батырмасын басыңыз. AI алынған деректерге физикалық заңдылық тұрғысынан түсіндірме береді.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. AI ТЬЮТОР (GEMINI DIRECT CHAT) -->
+        <section id="tab-chat" class="tab-content hidden space-y-6">
+            <div class="grid md:grid-cols-4 gap-6">
+                <!-- Сол жақ: Түсіндірме және тақырыптар -->
+                <div class="glass p-6 rounded-2xl border border-slate-800 space-y-6 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                                <i class="fa-solid fa-graduation-cap text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-100">Ақылды көмекші</h3>
+                                <p class="text-xs text-slate-400">8-сынып физика тақырыптары</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Осы жерде сіз Gemini 2.5 Flash моделімен жұмыс істей аласыз. Тьютор сізге жеке бағытыңыздағы кез келген қиындықты еңсеруге көмектеседі.
+                        </p>
+                        
+                        <!-- Ыстық сұрақтар -->
+                        <div class="space-y-2 pt-2">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Жылдам сұрақ үлгілері:</span>
+                            <button onclick="setChatTemplate('Меншікті жылу сыйымдылығының физикалық мағынасы қандай?')" class="w-full text-left text-xs bg-slate-900 hover:bg-slate-850 p-2.5 rounded-lg border border-slate-800 text-slate-300 transition-colors">
+                                "Меншікті жылу сыйымдылығының физикалық мағынасы қандай?"
+                            </button>
+                            <button onclick="setChatTemplate('Ом заңын қарапайым мысалмен түсіндіріп бере аласыз ба?')" class="w-full text-left text-xs bg-slate-900 hover:bg-slate-850 p-2.5 rounded-lg border border-slate-800 text-slate-300 transition-colors">
+                                "Ом заңын қарапайым мысалмен түсіндіріп беріңізші."
+                            </button>
+                            <button onclick="setChatTemplate('Калориметрлік есептерді шығарудың алгоритмі қандай?')" class="w-full text-left text-xs bg-slate-900 hover:bg-slate-850 p-2.5 rounded-lg border border-slate-800 text-slate-300 transition-colors">
+                                "Калориметрлік есептерді шығарудың алгоритмі..."
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- API Key өрісі (Environment-пен байланыстыру үшін) -->
+                    <div class="pt-4 border-t border-slate-800">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1" for="api-key-input">Gemini API Key (Қосымша):</label>
+                        <input id="api-key-input" type="password" placeholder="Кілтті енгізіңіз (міндетті емес)" class="w-full bg-slate-900 text-xs text-slate-300 px-3 py-2 rounded-lg border border-slate-800 focus:outline-none focus:border-physics-500">
+                    </div>
+                </div>
+
+                <!-- Оң жақ: Чат интерфейсі -->
+                <div class="md:col-span-3 glass rounded-2xl border border-slate-800 flex flex-col h-[550px] overflow-hidden">
+                    <!-- Чат бас тақырыбы -->
+                    <div class="px-6 py-4 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 bg-emerald-500 rounded-full animate-ping"></div>
+                            <div>
+                                <h4 class="font-bold text-slate-200">Gemini 2.5 Flash Тьюторы</h4>
+                                <p class="text-xs text-emerald-400 font-mono">Белсенді • Адаптивті қолдау</p>
+                            </div>
+                        </div>
+                        <button onclick="clearChat()" class="text-slate-500 hover:text-slate-300 text-sm" title="Чатты тазарту">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+
+                    <!-- Чат хабарламалары -->
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+                        <!-- AI Алғашқы сәлемдесу хаты -->
+                        <div class="flex gap-3 max-w-[85%]">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                                <i class="fa-solid fa-robot text-sm"></i>
+                            </div>
+                            <div class="bg-slate-900 p-3.5 rounded-2xl rounded-tl-none border border-slate-800 text-sm text-slate-300 leading-relaxed">
+                                Сәлем! Мен физика пәні бойынша сенің жеке AI тьюторыңмын. Траекторияң бойынша сұрақтарың болса, немесе физикалық процестерді түсінгің келсе, маған жаз! Мен саған көмектесуге әрқашан дайынмын.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Чат жазу жолы -->
+                    <div class="p-4 border-t border-slate-800 bg-slate-900/30">
+                        <div class="flex gap-2">
+                            <input id="chat-input" type="text" placeholder="Физикалық сұрақты жазыңыз..." onkeydown="handleChatKey(event)" class="flex-1 bg-slate-900 text-sm text-slate-200 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:border-physics-500">
+                            <button onclick="sendChatMessage()" class="px-5 py-3 bg-physics-600 hover:bg-physics-700 text-white rounded-xl font-bold transition-all flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Төменгі деректер (Footer) -->
+    <footer class="glass border-t border-slate-900 px-6 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>© 2026 AI-Phys-8. Интерактивті білім платформасы.</span>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-slate-400">Пайдалану шарттары</a>
+                <a href="#" class="hover:text-slate-400">Құпиялылық саясаты</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- АқпараттықModal Терезесі (Methodology Info) -->
+    <div id="info-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="glass max-w-2xl w-full rounded-2xl border border-slate-800 overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-physics-400"></i> Әдістемелік Негіздеме
+                </h3>
+                <button onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[70vh] space-y-4 text-sm text-slate-300 leading-relaxed">
+                <p>
+                    <strong>Әдістеме мақсаты:</strong> 8-сынып физикасы пәнінде Жаратылыстану-ғылыми сауаттылықты дамыту мақсатында жасанды интеллект (AI) технологиялары арқылы оқушының білімін бағалау, оның нәтижесі бойынша жекеленген білім алу жолын (траекториясын) құрастыру және оңтайландыру.
+                </p>
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-850 space-y-2">
+                    <h4 class="font-bold text-emerald-400">AI технологиясын пайдалану артықшылықтары:</h4>
+                    <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                        <li><strong>Жедел диагностика:</strong> Оқушының біліміндегі кемшіліктерді лезде тауып, деңгейлік талдау жасайды.</li>
+                        <li><strong>Бейімделгіш білім картасы:</strong> Қиындықтар мен қабілеттерге сәйкес бағдарламаның күрделілігін автоматты түрде өзгертеді.</li>
+                        <li><strong>Виртуалды эксперименттер:</strong> Теорияны практикада бекітуге мүмкіндік беретін белсенді модельдер.</li>
+                        <li><strong>Тұрақты тьюторлық көмек:</strong> Күрделі сұрақтар бойынша жеке түсініктемелер ұсынады.</li>
+                    </ul>
+                </div>
+                <p>
+                    Бұл платформа оқушының тек физикалық есептер шығаруына ғана емес, сонымен қатар табиғи құбылыстарды ғылыми түрде түсіндіру, ғылыми зерттеу әдістерін меңгеру және деректерді талдау дағдыларын қалыптастыруға көмектеседі.
+                </p>
+            </div>
+            <div class="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
+                <button onclick="closeInfoModal()" class="px-5 py-2 bg-physics-600 hover:bg-physics-700 rounded-xl font-semibold transition-all">Түсінікті</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Тест сұрақтарының дерекқоры (8-сынып Физикасы бойынша Жаратылыстану-ғылыми сауаттылыққа арналған)
+        const quizQuestions = [
+            {
+                id: 1,
+                topic: "Жылу құбылыстары",
+                question: "Егер сіз суық күні темір орындық пен ағаш орындыққа бірдей уақыт қол тигізсеңіз, темір суық болып сезіледі. Бұл құбылыстың негізгі физикалық себебі неде?",
+                options: [
+                    { id: "A", text: "Теңіз жағасындағы ауаның конвекциясы себепті." },
+                    { id: "B", text: "Темірдің меншікті жылу сыйымдылығы ағашқа қарағанда әлдеқайда көп." },
+                    { id: "C", text: "Темірдің жылуөткізгіштігі ағашқа қарағанда жоғары болғандықтан, қолдан жылуды тез әкетеді." },
+                    { id: "D", text: "Темірдің температурасы ағаштың температурасынан шынымен төмен." }
+                ],
+                correct: "C",
+                explanation: "Темірдің жылуөткізгіштігі өте жоғары. Сондықтан ол біздің қолымыздан жылуды өте жылдам өткізеді де, суық болып сезіледі. Негізінде екеуінің де температурасы бірдей (қоршаған орта температурасында)."
+            },
+            {
+                id: 2,
+                topic: "Заттың агрегаттық күйлері",
+                question: "Қар аралас жаңбыр жауған кезде неліктен ауа температурасы сәл жылынатындай болып көрінеді? Бұл құбылыстың физикалық мәні неде?",
+                options: [
+                    { id: "A", text: "Судың булануы кезінде қоршаған ортадан жылу бөлінеді." },
+                    { id: "B", text: "Судың кристалдануы (мұзға айналуы) барысында қоршаған ортаға жылу бөлініп шығады." },
+                    { id: "C", text: "Судың меншікті жылу сыйымдылығы кенеттен төмендейді." },
+                    { id: "D", text: "Бұл тек психологиялық қабылдау, ешқандай физикалық негізі жоқ." }
+                ],
+                correct: "B",
+                explanation: "Сұйық зат қатты күйге (мұзға, қарға) айналғанда, яғни кристалдану процесі жүргенде қоршаған ортаға жылу бөлінеді."
+            },
+            {
+                id: 3,
+                topic: "Электр тогы және тізбектер",
+                question: "Егер өткізгіштің ұзындығын екі есе арттырып, ал оның көлденең қимасының ауданын өзгеріссіз қалдырса, оның электрлік кедергісі қалай өзгереді?",
+                options: [
+                    { id: "A", text: "Өзгеріссіз қалады." },
+                    { id: "B", text: "2 есе кемиді." },
+                    { id: "C", text: "2 есе артады." },
+                    { id: "D", text: "4 есе артады." }
+                ],
+                correct: "C",
+                explanation: "Кедергі формуласы: R = ρ * l / S. Осылайша, ұзындық (l) 2 есе артса, кедергі де (R) тура пропорционалды түрде 2 есе артады."
+            },
+            {
+                id: 4,
+                topic: "Электр тогының жұмысы мен қуаты",
+                question: "Үйдегі қыздырғыш шамдар мен тұрмыстық техникалар өзара қалай жалғанады? Не себепті?",
+                options: [
+                    { id: "A", text: "Тізбектей жалғанады, өйткені бұл токты үнемдейді." },
+                    { id: "B", text: "Параллель жалғанады, өйткені бұл әр құрылғыға бірдей кернеу (220 В) беріп, оларды тәуелсіз жұмыс істетуге мүмкіндік береді." },
+                    { id: "C", text: "Аралас жалғанады, бұл кедергіні жоғарылату үшін қажет." },
+                    { id: "D", text: "Ешқандай заңдылық жоқ, қалауынша жалғана береді." }
+                ],
+                correct: "B",
+                explanation: "Үйдегі желі параллель қосылады. Бұл бір құрылғыны сөндірген кезде басқаларының сөніп қалмауын және әрқайсысының номиналды желілік кернеуде жұмыс істеуін қамтамасыз етеді."
+            },
+            {
+                id: 5,
+                topic: "Жарық құбылыстары",
+                question: "Ыстық жазда асфальт жолдың бойында алыстан су көлшіктері сияқты болып көрінетін «сағым» (мираж) құбылысы неге байланысты туындайды?",
+                options: [
+                    { id: "A", text: "Асфальттан буланған судың конденсациясына байланысты." },
+                    { id: "B", text: "Жоғары температурадан көз торшасының шаршауынан туатын иллюзия." },
+                    { id: "C", text: "Түрлі температурадағы ауа қабаттарында жарықтың сынуы мен толық ішкі шағылуы салдарынан." },
+                    { id: "D", text: "Асфальттың жарықты тым қатты жұтуы себепті." }
+                ],
+                correct: "C",
+                explanation: "Жерге жақын ыстық ауа қабаты мен жоғарыдағы салқын ауа қабаттарының тығыздығы әр түрлі. Жарық сәулесі бұл қабаттардан өткенде сынып, қисық сызық бойымен таралады және толық ішкі шағылу жүзеге асып, сағым көрінеді."
+            }
+        ];
+
+        // Күй айнымалылары (State)
+        let currentQuestionIdx = 0;
+        let userAnswers = {};
+        let quizCompleted = false;
+        let score = 0;
+
+        // Инициализация
+        window.onload = function() {
+            renderQuestion();
+            updateSimParameters();
+        };
+
+        // Табтар арасында ауысу функциясы
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Навигациялық батырмалардың стилін жаңарту
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-physics-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400', 'hover:text-white');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white');
+                activeBtn.classList.add('bg-physics-600', 'text-white', 'shadow-md');
+            }
+        }
+
+        // --- ДИАГНОСТИКА (ТЕСТ) ЖҰМЫСЫ ---
+
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            const question = quizQuestions[currentQuestionIdx];
+
+            // Прогресті жаңарту
+            document.getElementById('quiz-progress-text').innerText = `Сұрақ: ${currentQuestionIdx + 1} / ${quizQuestions.length}`;
+            const progressPercent = ((currentQuestionIdx + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Тандалған бұрынғы жауап болса
+            const selectedOpt = userAnswers[currentQuestionIdx] || "";
+
+            let optionsHtml = '';
+            question.options.forEach(opt => {
+                const isSelected = selectedOpt === opt.id;
+                optionsHtml += `
+                    <label onclick="selectOption('${opt.id}')" class="flex items-start gap-4 p-4 rounded-xl border ${isSelected ? 'border-physics-500 bg-physics-500/5' : 'border-slate-800 bg-slate-900/50'} hover:border-slate-750 transition-all cursor-pointer group">
+                        <input type="radio" name="quiz-opt" value="${opt.id}" ${isSelected ? 'checked' : ''} class="mt-1 accent-physics-500">
+                        <div>
+                            <span class="font-bold text-slate-300 group-hover:text-white mr-1">${opt.id}.</span>
+                            <span class="text-sm text-slate-300 group-hover:text-slate-200">${opt.text}</span>
+                        </div>
+                    </label>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="space-y-4 animate-fade-in">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-physics-400 border border-slate-750">
+                        Тақырып: ${question.topic}
+                    </span>
+                    <h3 class="text-lg font-semibold text-slate-100 leading-snug">${question.question}</h3>
+                    <div class="grid gap-3 pt-2">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+
+            // "Келесі" немесе "Қорытынды" батырмасын реттеу
+            const nextBtn = document.getElementById('btn-next-quiz');
+            if (currentQuestionIdx === quizQuestions.length - 1) {
+                nextBtn.innerHTML = `Қорытындылау <i class="fa-solid fa-square-check ml-1.5"></i>`;
+            } else {
+                nextBtn.innerHTML = `Келесі <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+            }
+        }
+
+        function selectOption(optId) {
+            userAnswers[currentQuestionIdx] = optId;
+            renderQuestion(); // Стильдерді өзгерту үшін қайта шығару
+        }
+
+        function submitAnswer() {
+            if (!userAnswers[currentQuestionIdx]) {
+                showToast("Жалғастыру үшін бір жауапты таңдаңыз!", "warning");
+                return;
+            }
+
+            if (currentQuestionIdx < quizQuestions.length - 1) {
+                currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                // Қорытындылау
+                calculateResults();
+            }
+        }
+
+        function calculateResults() {
+            score = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) {
+                    score++;
+                }
+            });
+
+            quizCompleted = true;
+            showToast("Диагностика аяқталды!", "success");
+
+            // Бағыт деректерін жаңарту
+            document.getElementById('trajectory-no-data').classList.add('hidden');
+            document.getElementById('trajectory-results').classList.remove('hidden');
+            document.getElementById('trajectory-score').innerText = `${score} / ${quizQuestions.length}`;
+
+            // Деңгей және сипаттамаларды бағалау
+            let level = "";
+            let badgeClass = "";
+            let description = "";
+            let points = [];
+
+            if (score <= 2) {
+                level = "Базалық деңгей (Танымдық)";
+                badgeClass = "bg-amber-500/10 text-amber-400 border border-amber-500/20";
+                description = "Сізге физикалық ұғымдар мен негізгі заңдардың мағынасын тереңірек зерттеу ұсынылады. Адаптивті бағыт бойынша негізгі ұғымдар мен теориялық түсіндірмелерге баса назар аударылды.";
+                points = [
+                    { title: "Жылулық құбылыстардың теориясы", desc: "Жылу берілу түрлерін, оның ішінде жылуөткізгіштік, конвекция және сәулелену ұғымдарын қайталау.", icon: "fa-fire", status: "Келесі қадам" },
+                    { title: "Тізбектей және параллель жалғау", desc: "Кедергілерді есептеу, ток күші мен кернеуді өлшейтін құралдарды пайдалану негіздері.", icon: "fa-bolt", status: "Бекітілмеген" },
+                    { title: "Адаптивті тест", desc: "Теорияны бекіту мақсатында қарапайым деңгейлік сұрақтарды шешу.", icon: "fa-square-check", status: "Жоспарланған" }
+                ];
+            } else if (score <= 4) {
+                level = "Орта деңгей (Қолданушы)";
+                badgeClass = "bg-physics-500/10 text-physics-400 border border-physics-500/20";
+                description = "Керемет көрсеткіш! Физика заңдарын жақсы түсінесіз. Енді физикалық процестерді талдап, практикалық симуляторлар арқылы зерттеушілік дағдыларды (Жаратылыстану-ғылыми сауаттылық) жетілдіру қажет.";
+                points = [
+                    { title: "Симулятормен зерттеу жұмысы", desc: "Калориметрлік симуляторда жылулық тепе-теңдікті модельдеу және теориялық температураны бағалау.", icon: "fa-flask-vial", status: "Ұсынылады" },
+                    { title: "Электр тізбектерін талдау", desc: "Күрделі аралас тізбектерді шешу алгоритмдерін зерттеу.", icon: "fa-circle-nodes", status: "Бекітілмеген" },
+                    { title: "AI-Тьютормен практикалық тапсырмалар", desc: "Ом заңы мен Жылу мөлшерінің формулаларын қолдануға арналған практикалық есептер шығару.", icon: "fa-robot", status: "Жоспарланған" }
+                ];
+            } else {
+                level = "Жоғары деңгей (Зерттеуші)";
+                badgeClass = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                description = "Керемет! Барлық сұрақтарға дұрыс жауап бердіңіз. Сізге физикадағы күрделі зерттеу тапсырмалары мен ғылыми-жаратылыстанулық болжамдар жасауға бағытталған олимпиадалық траектория құрылды.";
+                points = [
+                    { title: "Ғылыми болжамдар мен талдау", desc: "Жарықтың толық ішкі шағылуы, табиғи сағымдардың оптикалық модельдерін математикалық тұрғыда сипаттау.", icon: "fa-microscope", status: "Ұсынылады" },
+                    { title: "Күрделі жылулық есептеулер", desc: "Агрегаттық күйлердің өзгеруі кезіндегі аралас процестерді есептеу теңдеулерін құрастыру.", icon: "fa-chart-area", status: "Бекітілмеген" },
+                    { title: "AI-мен Креативті Зерттеу Жобасы", desc: "«Жасыл энергия» мен электродинамика байланысы тақырыбында шағын ғылыми эссе әзірлеу.", icon: "fa-lightbulb", status: "Жоспарланған" }
+                ];
+            }
+
+            const levelBadge = document.getElementById('trajectory-level-badge');
+            levelBadge.innerText = level;
+            levelBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}`;
+            document.getElementById('trajectory-desc').innerText = description;
+
+            // Картаны толтыру
+            const mapContainer = document.getElementById('trajectory-map');
+            mapContainer.innerHTML = '';
+
+            points.forEach((pt, i) => {
+                mapContainer.innerHTML += `
+                    <div class="relative group animate-fade-in" style="animation-delay: ${i * 150}ms">
+                        <!-- Станция маркері -->
+                        <span class="absolute -left-[30px] top-1 flex h-4 w-4 items-center justify-center rounded-full bg-slate-950 border-2 border-emerald-500 ring-4 ring-emerald-500/10 group-hover:scale-125 transition-transform"></span>
+                        
+                        <div class="glass p-4 rounded-xl border border-slate-800/80 hover:border-slate-700 transition-all">
+                            <div class="flex justify-between items-start gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="text-sm font-bold text-slate-100 flex items-center gap-1.5">
+                                        <i class="fa-solid ${pt.icon} text-emerald-400"></i> ${pt.title}
+                                    </h4>
+                                    <p class="text-xs text-slate-400 leading-relaxed">${pt.desc}</p>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 shrink-0">
+                                    ${pt.status}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // "Жеке Бағыт" тақтасына ауысу
+            switchTab('trajectory');
+        }
+
+        function resetDiagnostic() {
+            currentQuestionIdx = 0;
+            userAnswers = {};
+            quizCompleted = false;
+            score = 0;
+            renderQuestion();
+            switchTab('diagnostic');
+        }
+
+
+        // --- СИМУЛЯТОР ФУНКЦИЯЛАРЫ ---
+
+        function updateSimParameters() {
+            const m1 = document.getElementById('slider-m1').value;
+            const t1 = document.getElementById('slider-t1').value;
+            const m2 = document.getElementById('slider-m2').value;
+            const t2 = document.getElementById('slider-t2').value;
+
+            document.getElementById('m1-val').innerText = `${m1} г`;
+            document.getElementById('t1-val').innerText = `${t1} °C`;
+            document.getElementById('m2-val').innerText = `${m2} г`;
+            document.getElementById('t2-val').innerText = `${t2} °C`;
+
+            document.getElementById('glass-t1-lbl').innerText = `${t1} °C`;
+            document.getElementById('glass-t2-lbl').innerText = `${t2} °C`;
+
+            // Сұйықтық деңгейлерін пропорционалды орнату (массаға қарай)
+            document.getElementById('fluid-1').style.height = `${(m1 / 500) * 80 + 20}px`;
+            document.getElementById('fluid-2').style.height = `${(m2 / 500) * 80 + 20}px`;
+        }
+
+        function runSimulation() {
+            const m1 = parseFloat(document.getElementById('slider-m1').value);
+            const t1 = parseFloat(document.getElementById('slider-t1').value);
+            const m2 = parseFloat(document.getElementById('slider-m2').value);
+            const t2 = parseFloat(document.getElementById('slider-t2').value);
+
+            // Теориялық тепе-теңдік температурасы (жылу сыйымдылығы су үшін бірдей болғандықтан қысқарады)
+            const theta = (m1 * t1 + m2 * t2) / (m1 + m2);
+
+            showToast("Араластыру басталды...", "info");
+
+            // Стрелкаларға анимация
+            document.getElementById('sim-arrow-left').classList.add('translate-x-4');
+            document.getElementById('sim-arrow-right').classList.add('-translate-x-4');
+
+            setTimeout(() => {
+                // Стақандағы суды төмендету (көз алдында төгілгендей)
+                document.getElementById('fluid-1').style.height = "0px";
+                document.getElementById('fluid-2').style.height = "0px";
+
+                // Калориметрдегі суды толтыру
+                const finalMass = m1 + m2;
+                document.getElementById('calorimeter-fluid').style.height = `${(finalMass / 1000) * 90 + 20}px`;
+
+                // Жылудың деңгейін түс арқылы реттеу
+                const r = Math.round((theta / 100) * 255);
+                const b = Math.round(((100 - theta) / 100) * 255);
+                document.getElementById('calorimeter-fluid').style.backgroundColor = `rgba(${r}, 150, ${b}, 0.5)`;
+
+                // Нәтижені шығару
+                document.getElementById('calorimeter-t-lbl').innerText = `${theta.toFixed(1)} °C`;
+                document.getElementById('sim-final-temp').innerText = `${theta.toFixed(2)} °C`;
+
+                // Стрелкаларды қалпына келтіру
+                document.getElementById('sim-arrow-left').classList.remove('translate-x-4');
+                document.getElementById('sim-arrow-right').classList.remove('-translate-x-4');
+
+                // Жасанды интеллект түсіндірмесі (AI Аналитик)
+                generateSimCommentary(m1, t1, m2, t2, theta);
+            }, 1000);
+        }
+
+        function generateSimCommentary(m1, t1, m2, t2, theta) {
+            let text = "";
+            if (t1 === t2) {
+                text = `Екі сұйықтықтың да температурасы бірдей (${t1}°C) болғандықтан, жүйе басынан-ақ жылулық тепе-теңдікте тұрды. Жылу берілу процесі орын алмады, энтропия өзгеріссіз қалды.`;
+            } else {
+                const qTransferred = 4187 * (m1 / 1000) * Math.abs(theta - t1); // Су үшін c = 4187
+                text = `Ыстық су салқын суға өз жылуын берді. Есептеулер бойынша, жылу алмасу кезінде шамамен <strong>${qTransferred.toFixed(0)} Дж</strong> жылу мөлшері берілді. Қоспадағы түпкілікті температура <strong>${theta.toFixed(1)} °C</strong> болды. Бұл жылулық баланс теңдеуіне толықтай сәйкес келеді.`;
+            }
+            document.getElementById('sim-ai-commentary').innerHTML = text;
+        }
+
+
+        // --- AI ТЬЮТОР ЧАТ (GEMINI DIRECT API INTEGRATION) ---
+
+        function setChatTemplate(text) {
+            document.getElementById('chat-input').value = text;
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            // Пайдаланушы хабарламасын қосу
+            appendChatMessage("user", messageText);
+            input.value = "";
+
+            // Күту индикаторын қосу
+            const loadingId = appendChatMessage("system-loading", "AI Тьютор ойлануда...");
+
+            // API пернесін тексеру
+            const apiKey = document.getElementById('api-key-input').value.trim();
+
+            if (!apiKey) {
+                // Егер API кілті енгізілмесе, білімді модельдеуші робот арқылы жауап қайтару (Локалды ережелер)
+                setTimeout(() => {
+                    removeChatMessage(loadingId);
+                    const simulatedResponse = getLocalPhysicsResponse(messageText);
+                    appendChatMessage("ai", simulatedResponse);
+                }, 1500);
+                return;
+            }
+
+            // Шынайы Gemini API чаты (Exponential Backoff-пен)
+            try {
+                const responseText = await callGeminiAPI(messageText, apiKey);
+                removeChatMessage(loadingId);
+                appendChatMessage("ai", responseText);
+            } catch (error) {
+                removeChatMessage(loadingId);
+                appendChatMessage("ai", `Кешіріңіз, сұранысты өңдеуде қате орын алды. Себебі: ${error.message}. Қайталап көріңіз немесе API кілтін тексеріңіз.`);
+            }
+        }
+
+        async function callGeminiAPI(userQuery, apiKey) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const systemPrompt = "Сен - 8-сынып физикасы бойынша оқушыларға арналған білім траекториясын дамытатын және Жаратылыстану-ғылыми сауаттылықты қолдайтын білікті қазақстандық мұғалімсің. Жауаптарыңды қазақ тілінде, қарапайым әрі оқушыға тартымды қылып, қажет жерде математикалық LaTeX формулалары арқылы өрнектеп көрсет.";
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: userQuery }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            // Экспоненциалды артқа шегіну (Exponential Backoff) арқылы API шақыру
+            let retries = 5;
+            let delay = 1000;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP қатесі: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error("Бос жауап қайтарылды.");
+                } catch (err) {
+                    if (i === retries - 1) throw err; // Ең соңғы мүмкіндік те қате болса
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Күту уақытын 2 есе арттыру (1s, 2s, 4s, 8s, 16s)
+                }
+            }
+        }
+
+        // Локалды оффлайн физикалық сөздік / жауаптар
+        function getLocalPhysicsResponse(query) {
+            const lower = query.toLowerCase();
+            if (lower.includes("меншікті жылу") || lower.includes("сыйымдылығы")) {
+                return "<strong>Меншікті жылу сыйымдылығы ($c$)</strong> - заттың маңызды жылулық сипаттамасы. Ол массасы 1 кг заттың температурасын 1 °C-қа (немесе 1 К) көтеру үшін қанша жылу мөлшері қажет екенін көрсетеді. <br>Формуласы: $c = \\frac{Q}{m \\cdot \\Delta t}$. Өлшем бірлігі: Дж / (кг * °C). Мысалы, судың жылу сыйымдылығы жоғары (4200 Дж / кг * °C), бұл судың өте баяу жылынып, өте баяу суитынын білдіреді.";
+            }
+            if (lower.includes("ом заңы") || lower.includes("ом заңын")) {
+                return "<strong>Ом заңы</strong> - электр динамикасының негізгі заңдарының бірі. Ол тізбек бөлігіндегі ток күші ($I$), кернеу ($U$) және кедергі ($R$) арасындағы тәуелділікті сипаттайды. <br>Формуласы: $I = \\frac{U}{R}$. <br><strong>Ереже:</strong> Тізбек бөлігіндегі ток күші түсірілген кернеуге тура пропорционал және өткізгіштің кедергісіне кері пропорционал.";
+            }
+            if (lower.includes("калориметр") || lower.includes("жылу теңдеуі")) {
+                return "<strong>Калориметрлік есептерді шығару алгоритмі:</strong><br>1. Жылу алатын (суық денелер) және жылу беретін (ыстық денелер) процестерді бөлек анықтаңыз.<br>2. Олардың әрқайсысы үшін жылу мөлшерінің формуласын жазыңыз: $Q = c \\cdot m \\cdot (t_{соңғы} - t_{бастапқы})$.<br>3. Жылулық баланс теңдеуін құрыңыз: $Q_{алынған} + Q_{берілген} = 0$ (немесе $Q_{алынған} = Q_{берілген}$).<br>4. Белгісіз параметрді (мысалы, соңғы температура $\\theta$) математикалық жолмен өрнектеп есептеңіз.";
+            }
+            return "Жақсы сұрақ! Gemini API кілтін платформаның сол жағындағы өріске енгізу арқылы осы сұрақ бойынша толық адаптивті, тереңдетілген талдау және ғылыми түсіндірме ала аласыз. Сондай-ақ, Симулятор мен Диагностика бөлімдерін зерттеуді ұсынамын.";
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const messageId = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7);
+
+            let messageHtml = "";
+            if (sender === "user") {
+                messageHtml = `
+                    <div id="${messageId}" class="flex gap-3 max-w-[85%] ml-auto justify-end">
+                        <div class="bg-physics-600 text-white p-3.5 rounded-2xl rounded-tr-none border border-physics-750 text-sm leading-relaxed">
+                            ${text}
+                        </div>
+                    </div>
+                `;
+            } else if (sender === "system-loading") {
+                messageHtml = `
+                    <div id="${messageId}" class="flex gap-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                            <i class="fa-solid fa-spinner animate-spin"></i>
+                        </div>
+                        <div class="bg-slate-900 p-3.5 rounded-2xl rounded-tl-none border border-slate-800 text-sm text-slate-400 italic">
+                            ${text}
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageHtml = `
+                    <div id="${messageId}" class="flex gap-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                            <i class="fa-solid fa-robot text-sm"></i>
+                        </div>
+                        <div class="bg-slate-900 p-3.5 rounded-2xl rounded-tl-none border border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                            ${text}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.insertAdjacentHTML('beforeend', messageHtml);
+            container.scrollTop = container.scrollHeight;
+
+            // MathJax-қа формулаларды өңдету
+            if (window.MathJax) {
+                MathJax.typesetPromise([document.getElementById(messageId)]).catch((err) => console.log(err));
+            }
+
+            return messageId;
+        }
+
+        function removeChatMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function clearChat() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = `
+                <div class="flex gap-3 max-w-[85%] animate-fade-in">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                        <i class="fa-solid fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-900 p-3.5 rounded-2xl rounded-tl-none border border-slate-800 text-sm text-slate-300 leading-relaxed">
+                        Чат тазартылды. Траектория бойынша жаңа сұрақтарыңыз болса, жаза беріңіз!
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- MODALS & NOTIFICATIONS ---
+
+        function openInfoModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toastId = "toast-" + Date.now();
+            
+            let iconClass = "fa-circle-info text-blue-400";
+            let bgClass = "bg-slate-900 border-slate-850";
+            if (type === "success") {
+                iconClass = "fa-circle-check text-emerald-400";
+            } else if (type === "warning") {
+                iconClass = "fa-triangle-exclamation text-amber-400";
+            }
+
+            const toastHtml = `
+                <div id="${toastId}" class="flex items-center gap-3 px-4 py-3 rounded-xl border ${bgClass} shadow-xl text-xs transition-all duration-300 transform translate-x-12 opacity-0">
+                    <i class="fa-solid ${iconClass} text-base shrink-0"></i>
+                    <span class="text-slate-200 font-medium">${message}</span>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', toastHtml);
+            const el = document.getElementById(toastId);
+            
+            // Анимацияны іске қосу
+            setTimeout(() => {
+                el.classList.remove('translate-x-12', 'opacity-0');
+            }, 50);
+
+            // Кетіру
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'scale-90');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
